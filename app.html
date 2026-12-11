@@ -6003,10 +6003,8 @@ function addMenu(){const m=$('#menu-interactions');if(!m||$('#menu-guide'))retur
 let atr=null;
 const AT_HTML='<div class="at-st">'+
  '<div class="at-dev" style="left:70px;top:362px;width:150px"><svg width="132" height="176" viewBox="0 0 132 176" fill="none" stroke="#111"><rect x="2" y="2" width="128" height="172" rx="14" fill="#fff" stroke-width="4"/><rect x="14" y="16" width="104" height="132" stroke-width="2.6"/><circle cx="66" cy="161" r="6" stroke-width="2.6"/></svg>iPad</div>'+
- '<svg style="left:222px;top:422px" width="40" height="56" viewBox="0 0 40 56"><path d="M2 28 L38 3 V53 Z" fill="#fff" stroke="#111" stroke-width="3"/></svg>'+
  '<div class="at-win" style="left:254px;top:210px;width:446px;height:480px"><div class="at-bar"><b><i></i>iPad · 프로토타입 모음</b><span>Touch</span></div><div class="at-bd"><h2>손으로 직접<br>만져보세요</h2><p>여러 가지 물리적 인터랙션을 한 화면에서 체험해 볼 수 있어요. 목록에서 하나를 골라 눌러 보고, 다 해봤다면 왼쪽 아래 ‘목록으로’ 버튼을 눌러 주세요.</p></div></div>'+
  '<div class="at-win dk" style="left:740px;top:210px;width:446px;height:480px"><div class="at-bar"><b><i></i>iMac · 자리짓기 웹</b><span>Web</span></div><div class="at-bd"><h2>몸으로 파일의<br>자리를 만들어 보세요</h2><p>터치패드·다이얼·카메라·마이크로 파일을 움직여 볼 수 있어요. 왼쪽 도구함의 아이콘을 눌러 시작하고, 카메라와 마이크는 ‘허용’을 눌러 주세요.</p><div class="at-tags"><em>쓸기</em><em>감싸기</em><em>꿰기</em><em>되돌리기</em></div></div></div>'+
- '<svg style="left:1180px;top:422px" width="40" height="56" viewBox="0 0 40 56"><path d="M38 28 L2 3 V53 Z" fill="#111" stroke="#111" stroke-width="3"/></svg>'+
  '<div class="at-dev" style="left:1226px;top:376px;width:150px"><svg width="132" height="140" viewBox="0 0 132 140" fill="none" stroke="#111"><rect x="2" y="2" width="128" height="92" fill="#fff" stroke-width="4"/><rect x="14" y="14" width="104" height="54" stroke-width="2.6"/><path d="M2 78H130" stroke-width="2.6"/><path d="M50 98H82L66 118Z" fill="#111" stroke-width="2"/><path d="M40 132H92" stroke-width="5"/></svg>iMac</div>'+
  '<div class="at-hint">화면을 누르면 시작해요</div></div>';
 function atFit(){if(!atr)return;const st=atr.firstChild,vw=innerWidth,vh=innerHeight,k=Math.min(vw/1440,vh/900);st.style.transform=`translate(${(vw-1440*k)/2}px,${(vh-900*k)/2}px) scale(${k})`}
