@@ -1255,6 +1255,27 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,
 #desktop #interaction-card .interaction-rows article[data-core=true] strong::after{content:"핵심";margin-left:8px;font-size:10px;font-weight:600;padding:1px 6px;background:#111;color:#fff;vertical-align:2px}
 
 #desktop .item>.item-label{padding:4px 9px 4px!important;line-height:15px!important}
+</style><style id="zd-attract-style">
+#zd-attract{position:fixed;inset:0;z-index:100001;background:#e6e6e6;overflow:hidden;cursor:pointer;font-family:'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif;color:#111;opacity:0;transition:opacity .3s}
+#zd-attract.on{opacity:1}
+#zd-attract *{box-sizing:border-box}
+#zd-attract .at-st{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
+#zd-attract .at-st>*{position:absolute}
+#zd-attract .at-win{border:3px solid #111;background:#fff;color:#111}
+#zd-attract .at-win.dk{background:#111;color:#fff}
+#zd-attract .at-bar{height:34px;border-bottom:2px solid currentColor;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:15px;line-height:1}
+#zd-attract .at-bar b{display:flex;align-items:center;gap:10px;font-weight:400}
+#zd-attract .at-bar b i{display:block;width:12px;height:12px;border:2px solid currentColor}
+#zd-attract .at-bar span{font-family:'Roboto Mono',ui-monospace,monospace;font-size:14px}
+#zd-attract .at-bd{padding:26px 30px 0}
+#zd-attract h2{margin:0 0 18px;font-size:40px;line-height:52px;font-weight:700;letter-spacing:-.01em;word-break:keep-all}
+#zd-attract p{margin:0;font-size:23px;line-height:36px;font-weight:400;word-break:keep-all}
+#zd-attract .at-tags{display:flex;gap:8px;margin-top:26px}
+#zd-attract .at-tags em{font-style:normal;font-weight:700;font-size:19px;line-height:1;border:2px solid #fff;padding:12px 14px;white-space:nowrap}
+#zd-attract .at-dev{text-align:center;font-weight:700;font-size:22px;font-family:Inter,'Noto Sans KR',sans-serif}
+#zd-attract .at-dev svg{display:block;margin:0 auto 14px;overflow:visible}
+#zd-attract .at-hint{left:0;width:1440px;text-align:center;top:790px;font-size:22px;font-weight:700;text-decoration:underline;animation:atp 2.4s ease-in-out infinite}
+@keyframes atp{50%{opacity:.35}}
 </style><style id="zj-onb-style">#zj-onb{position:fixed;inset:0;z-index:100000;font-family:'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR','Malgun Gothic',sans-serif;opacity:0;transition:opacity .3s;cursor:pointer;-webkit-font-smoothing:antialiased;user-select:none}
 #zj-onb.on{opacity:1}
 #zj-onb svg.zj-dim{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
@@ -5946,24 +5967,17 @@ function layout(){
  if(!root)return;
  const st=steps[idx],vw=innerWidth,vh=innerHeight,k=Math.min(vw/W,vh/H),ox=(vw-W*k)/2,oy=(vh-H*k)/2;fit={k,ox,oy};
  const fitEl=stage.querySelector('.zj-fit');fitEl.style.transform=`translate(${ox}px,${oy}px) scale(${k})`;
- const need=ANC_STEPS[st.id]||[];let ok=vw>=720&&vh>=470;const R={};
- if(need.length){for(const a of need){const r=ANCH[a]();R[a]=r;if(!r||r.w<10||r.h<10||r.l<-2||r.t<-2||r.l+r.w>vw+2||r.t+r.h>vh+2)ok=false}}
- else if(k<.62)ok=false;
+ const need=ANC_STEPS[st.id]||[];let ok=true;const R={};
+ if(need.length){for(const a of need){const r=ANCH[a]();R[a]=(r&&r.w>=10&&r.h>=10)?r:null}}
  root.classList.toggle('card',!ok);
  if(ok&&need.length){
-  stage.querySelectorAll('.zj-g').forEach(g=>{const a=g.dataset.g,r=R[a],ref=REF[a];g.style.transform=`translate(${f2(r.l-ref[0])}px,${f2(r.t-ref[1])}px)`});
-  const tr=[...stage.querySelectorAll('.zj-g .zj-t')].map(e=>e.getBoundingClientRect());
-  for(const q of tr){if(q.left<6||q.top<6||q.right>vw-6||q.bottom>vh-6)ok=false}
-  for(let i=0;i<tr.length&&ok;i++)for(let j=i+1;j<tr.length;j++)if(ov(tr[i],tr[j])){ok=false;break}
-  const hr=need.map(a=>R[a]);
-  for(const q of tr)for(const r of hr){if(ov(q,{left:r.l,top:r.t,right:r.l+r.w,bottom:r.t+r.h},0)){ok=false}}
-  if(!ok)root.classList.add('card');
+  stage.querySelectorAll('.zj-g').forEach(g=>{const a=g.dataset.g,r=R[a],ref=REF[a];g.style.transform=r?`translate(${f2(r.l-ref[0])}px,${f2(r.t-ref[1])}px)`:''});
  }
- const holes=(ok?need.map(a=>R[a]):[]).map(r=>`M${r.l} ${r.t}h${r.w}v${r.h}h${-r.w}Z`).join('');
+ const holes=(ok?need.map(a=>R[a]).filter(Boolean):[]).map(r=>`M${r.l} ${r.t}h${r.w}v${r.h}h${-r.w}Z`).join('');
  dimSvg.setAttribute('viewBox',`0 0 ${vw} ${vh}`);
  dimSvg.firstChild.setAttribute('d',`M0 0H${vw}V${vh}H0Z${holes}`);
  stage.querySelectorAll('.zj-out').forEach(e=>e.remove());
- if(ok)for(const a of need){const r=R[a],d=document.createElement('div');d.className='zj-out';d.style.cssText=`left:${r.l}px;top:${r.t}px;width:${r.w}px;height:${r.h}px`;stage.appendChild(d)}
+ if(ok)for(const a of need){const r=R[a];if(!r)continue;const d=document.createElement('div');d.className='zj-out';d.style.cssText=`left:${r.l}px;top:${r.t}px;width:${r.w}px;height:${r.h}px`;stage.appendChild(d)}
  cardMode=!ok;
 }
 function tick(){if(!active)return;const s=sigOf();if(s!==lastSig){lastSig=s;layout()}raf=requestAnimationFrame(tick)}
@@ -5984,7 +5998,27 @@ function onKey(e){if(!active)return;const k=e.key;
 function start(){if(active)return;active=true;idx=0;build();document.addEventListener('keydown',onKey,true);window.addEventListener('resize',layout);show();requestAnimationFrame(()=>root.classList.add('on'));raf=requestAnimationFrame(tick)}
 window.__zjOnb={start,end,go:i=>{if(!active)start();go(i)},steps};
 function addMenu(){const m=$('#menu-interactions');if(!m||$('#menu-guide'))return;const b=m.cloneNode(false);b.id='menu-guide';b.textContent='사용법 보기';b.removeAttribute('data-count');b.addEventListener('click',()=>{window.__zjOnb.start()});m.insertAdjacentElement('afterend',b)}
-function boot(){addMenu();if(!/[?&]onboarding=0/.test(location.search))setTimeout(start,400)}
+
+/* ---------- 시작 화면(스크린 세이버): 전시 안내. 누르면 온보딩 시작 ---------- */
+let atr=null;
+const AT_HTML='<div class="at-st">'+
+ '<div class="at-dev" style="left:70px;top:362px;width:150px"><svg width="132" height="176" viewBox="0 0 132 176" fill="none" stroke="#111"><rect x="2" y="2" width="128" height="172" rx="14" fill="#fff" stroke-width="4"/><rect x="14" y="16" width="104" height="132" stroke-width="2.6"/><circle cx="66" cy="161" r="6" stroke-width="2.6"/></svg>iPad</div>'+
+ '<svg style="left:222px;top:422px" width="40" height="56" viewBox="0 0 40 56"><path d="M2 28 L38 3 V53 Z" fill="#fff" stroke="#111" stroke-width="3"/></svg>'+
+ '<div class="at-win" style="left:254px;top:210px;width:446px;height:480px"><div class="at-bar"><b><i></i>iPad · 프로토타입 모음</b><span>Touch</span></div><div class="at-bd"><h2>손으로 직접<br>만져보세요</h2><p>여러 가지 물리적 인터랙션을 한 화면에서 체험해 볼 수 있어요. 목록에서 하나를 골라 눌러 보고, 다 해봤다면 왼쪽 아래 ‘목록으로’ 버튼을 눌러 주세요.</p></div></div>'+
+ '<div class="at-win dk" style="left:740px;top:210px;width:446px;height:480px"><div class="at-bar"><b><i></i>iMac · 자리짓기 웹</b><span>Web</span></div><div class="at-bd"><h2>몸으로 파일의<br>자리를 만들어 보세요</h2><p>터치패드·다이얼·카메라·마이크로 파일을 움직여 볼 수 있어요. 왼쪽 도구함의 아이콘을 눌러 시작하고, 카메라와 마이크는 ‘허용’을 눌러 주세요.</p><div class="at-tags"><em>쓸기</em><em>감싸기</em><em>꿰기</em><em>되돌리기</em></div></div></div>'+
+ '<svg style="left:1180px;top:422px" width="40" height="56" viewBox="0 0 40 56"><path d="M38 28 L2 3 V53 Z" fill="#111" stroke="#111" stroke-width="3"/></svg>'+
+ '<div class="at-dev" style="left:1226px;top:376px;width:150px"><svg width="132" height="140" viewBox="0 0 132 140" fill="none" stroke="#111"><rect x="2" y="2" width="128" height="92" fill="#fff" stroke-width="4"/><rect x="14" y="14" width="104" height="54" stroke-width="2.6"/><path d="M2 78H130" stroke-width="2.6"/><path d="M50 98H82L66 118Z" fill="#111" stroke-width="2"/><path d="M40 132H92" stroke-width="5"/></svg>iMac</div>'+
+ '<div class="at-hint">화면을 누르면 시작해요</div></div>';
+function atFit(){if(!atr)return;const st=atr.firstChild,vw=innerWidth,vh=innerHeight,k=Math.min(vw/1440,vh/900);st.style.transform=`translate(${(vw-1440*k)/2}px,${(vh-900*k)/2}px) scale(${k})`}
+function atKey(e){if(!atr)return;e.stopPropagation();e.preventDefault();if(e.type==='keydown'&&!e.repeat)atGo()}
+function atGo(){if(!atr)return;const el=atr;atr=null;document.removeEventListener('keydown',atKey,true);document.removeEventListener('keyup',atKey,true);window.removeEventListener('resize',atFit);el.classList.remove('on');setTimeout(()=>el.remove(),320);setTimeout(start,60)}
+function atShow(){if(atr||active)return;atr=document.createElement('div');atr.id='zd-attract';atr.setAttribute('role','dialog');atr.setAttribute('aria-label','전시 안내');atr.innerHTML=AT_HTML;document.body.appendChild(atr);atFit();
+ atr.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();atGo()},true);
+ for(const t of['pointerdown','mousedown','touchstart','dblclick','contextmenu'])atr.addEventListener(t,e=>e.stopPropagation(),true);
+ document.addEventListener('keydown',atKey,true);document.addEventListener('keyup',atKey,true);window.addEventListener('resize',atFit);
+ requestAnimationFrame(()=>atr&&atr.classList.add('on'))}
+window.__zdAttract={show:atShow,go:atGo,visible:()=>!!atr};
+function boot(){addMenu();if(!/[?&]onboarding=0/.test(location.search))setTimeout(atShow,400)}
 if(document.readyState==='complete')boot();else window.addEventListener('load',boot);
 })();
 </script><script id="zd-demo-script">(()=>{
@@ -6791,10 +6825,10 @@ const OFF={rail:{l:'-80px 0',r:'80px 0'},dock:{b:'0 100px',t:'0 -100px',l:'-100p
   for(const id of['#interaction-close','#bundle-close']){try{const b=$(id);if(b&&b.offsetParent)b.click()}catch(_){}}
   try{const sp=$('#sensor-popover');if(sp)sp.hidden=true}catch(_){}
   try{const r=$('#menu-reset');r&&r.click()}catch(_){}
-  setTimeout(()=>{try{window.__zjOnb&&window.__zjOnb.start()}catch(_){}} ,350);
+  setTimeout(()=>{try{if(window.__zdAttract)window.__zdAttract.show();else window.__zjOnb&&window.__zjOnb.start()}catch(_){}} ,350);
  }
  window.__zdIdleHome=home;
- setInterval(()=>{if(document.hidden||$('#zj-onb'))return;if(Date.now()-last>=IDLE)home()},1000);
+ setInterval(()=>{if(document.hidden||$('#zj-onb')||$('#zd-attract'))return;if(Date.now()-last>=IDLE)home()},1000);
 })();
 
 /* ---------- 3) 카메라 페이지: 손 커서 · 집은 것 표시 · 할 수 있는 일 ---------- */
