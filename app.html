@@ -1294,7 +1294,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,
 #zj-onb .zj-b{color:#8DB1FF}#zj-onb .zj-p{color:#FF8EC6}
 #zj-onb .zj-u{text-decoration:underline}
 #zj-onb .zj-hint{font-size:13px;font-weight:700;color:rgba(255,255,255,.85);text-decoration:underline;line-height:16px}
-#zj-onb .zj-skip{right:28px;top:60px;font-size:15px;font-weight:700;color:#fff;line-height:18px;padding:6px 10px;margin:-6px -10px;border:0;background:none;font-family:inherit;cursor:pointer;z-index:3}
+#zj-onb .zj-skip{right:calc(28px*var(--zk,1));top:calc(60px*var(--zk,1));font-size:calc(15px*var(--zk,1));font-weight:700;color:#fff;line-height:1.2;padding:6px 10px;margin:-6px -10px;border:0;background:none;font-family:inherit;cursor:pointer;z-index:3}
 #zj-onb .zj-out{border:2px solid #fff;pointer-events:none}
 #zj-onb svg.zj-lines{left:0;top:0;width:1440px;height:900px;overflow:visible;pointer-events:none}
 #zj-onb svg.zj-lines path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -5966,12 +5966,12 @@ const ov=(a,b,m=3)=>!(a.right-m<=b.left||b.right-m<=a.left||a.bottom-m<=b.top||b
 function layout(){
  if(!root)return;
  const st=steps[idx],vw=innerWidth,vh=innerHeight,k=Math.min(vw/W,vh/H),ox=(vw-W*k)/2,oy=(vh-H*k)/2;fit={k,ox,oy};
- const fitEl=stage.querySelector('.zj-fit');fitEl.style.transform=`translate(${ox}px,${oy}px) scale(${k})`;
+ root.style.setProperty('--zk',String(Math.max(.35,k)));const fitEl=stage.querySelector('.zj-fit');fitEl.style.transform=`translate(${ox}px,${oy}px) scale(${k})`;
  const need=ANC_STEPS[st.id]||[];let ok=true;const R={};
  if(need.length){for(const a of need){const r=ANCH[a]();R[a]=(r&&r.w>=10&&r.h>=10)?r:null}}
  root.classList.toggle('card',!ok);
  if(ok&&need.length){
-  stage.querySelectorAll('.zj-g').forEach(g=>{const a=g.dataset.g,r=R[a],ref=REF[a];g.style.transform=r?`translate(${f2(r.l-ref[0])}px,${f2(r.t-ref[1])}px)`:''});
+  stage.querySelectorAll('.zj-g').forEach(g=>{const a=g.dataset.g,r=R[a],ref=REF[a];g.style.transform=r?`translate(${f2(r.l)}px,${f2(r.t)}px) scale(${f2(k)}) translate(${f2(-ref[0])}px,${f2(-ref[1])}px)`:`translate(${f2(ox)}px,${f2(oy)}px) scale(${k})`});
  }
  const holes=(ok?need.map(a=>R[a]).filter(Boolean):[]).map(r=>`M${r.l} ${r.t}h${r.w}v${r.h}h${-r.w}Z`).join('');
  dimSvg.setAttribute('viewBox',`0 0 ${vw} ${vh}`);
