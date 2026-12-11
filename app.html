@@ -6911,5 +6911,38 @@ function paint(frame){
  new MutationObserver(()=>{seen=performance.now();document.body.classList.remove('zd7-nohand');cursors.forEach(c=>c.style.display='none')}).observe(document.body,{attributes:true,attributeFilter:['data-cam']});
  setInterval(()=>{const on=document.body.dataset.cam==='on';document.body.classList.toggle('zd7-nohand',on&&performance.now()-seen>3500)},500)}
 })();
-</script></body>
+</script><style id="zd-tip-style">
+#zd-tip{position:fixed;left:50%;z-index:9500;pointer-events:none;transform:translate(-50%,8px);opacity:0;transition:opacity .35s,transform .35s;font-family:'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif;font-weight:700;white-space:nowrap;background:rgba(255,255,255,.94);border:2px solid currentColor;padding:.55em 1.1em;line-height:1.3;letter-spacing:-.005em}
+#zd-tip.on{opacity:1;transform:translate(-50%,0)}
+#zd-tip.b{color:#2f56c8}#zd-tip.p{color:#d4337f}
+#zd-tip i{display:inline-block;width:.5em;height:.5em;background:currentColor;margin-right:.7em;vertical-align:.08em}
+</style>
+<script id="zd-tip-script">(()=>{
+/* 화면을 가지고 놀 때 뜨는 안내 문구: 파랑 = 내가 해볼 동작, 분홍 = 화면이 바뀐 것 */
+const TIPS=['파일을 잡고 드래그해 보세요','빈 곳을 누른 채 원을 그려 파일을 감싸 보세요','빈 곳을 누른 채 빗자루처럼 쓸어 보세요','파일 두 개를 누른 채 V자로 그어 연결해 보세요','왼쪽 도구함의 아이콘을 눌러 동작 설명을 확인해 보세요','메뉴의 ‘인터랙션 목록 보기’에서 33가지 동작을 더 볼 수 있어요','‘이상한 모드’를 켜면 파일이 전혀 다르게 움직여요'];
+let el=null,hideT=0,lastEnd=0,ti=0,drags=0,dropsShown=0,lastAct=Date.now(),down=null,ready=false;
+const blocked=()=>document.hidden||document.getElementById('zj-onb')||document.getElementById('zd-attract');
+function ensure(){if(el)return el;el=document.createElement('div');el.id='zd-tip';el.setAttribute('aria-live','polite');document.body.appendChild(el);return el}
+function place(){if(!el)return;const z=Math.max(.7,Math.min(innerWidth/1200,innerHeight/760));el.style.fontSize=(15*z)+'px';el.style.top='auto';el.style.bottom=(98*z)+'px'}
+function show(msg,col,ms){if(blocked())return;ensure();clearTimeout(hideT);el.className=col==='p'?'p':'b';el.innerHTML='<i></i>'+msg;place();void el.offsetWidth;el.classList.add('on');hideT=setTimeout(hide,ms||6500)}
+function hide(){if(!el)return;el.classList.remove('on');lastEnd=Date.now()}
+function hideNow(){clearTimeout(hideT);if(el)el.classList.remove('on')}
+const act=()=>{lastAct=Date.now()};
+addEventListener('pointerdown',e=>{act();const it=e.target&&e.target.closest&&e.target.closest('#desktop .item');down=it?{x:e.clientX,y:e.clientY,m:false}:null},{capture:true,passive:true});
+addEventListener('pointermove',e=>{act();if(down&&!down.m&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>14)down.m=true},{capture:true,passive:true});
+addEventListener('pointerup',()=>{act();if(down&&down.m){drags++;if(dropsShown<2&&!blocked()){dropsShown++;setTimeout(()=>show('새 자리가 기억됐어요 · 메뉴의 ‘되돌리기’로 돌아갈 수 있어요','p',6500),350)}}down=null},{capture:true,passive:true});
+addEventListener('keydown',act,{capture:true,passive:true});
+function start(){if(ready)return;ready=true;lastEnd=Date.now();setTimeout(()=>show(TIPS[0],'b',7000),1200);ti=1}
+document.addEventListener('zj-onboarding-done',()=>setTimeout(start,300));
+if(/[?&]onboarding=0/.test(location.search))setTimeout(start,1500);
+const d0=()=>document.getElementById('desktop');
+new MutationObserver(()=>{const d=d0();if(d&&d.dataset.weirdMode==='true'&&ready)show('이상한 모드 · 파일이 전혀 다르게 반응해요','p',6500)}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-weird-mode']});
+setInterval(()=>{if(blocked()){hideNow();return}if(!ready)return;if(el&&el.classList.contains('on'))return;
+ if(Date.now()-lastEnd<16000)return;
+ let tip=TIPS[ti%TIPS.length];if(drags>0&&ti%TIPS.length===0){ti++;tip=TIPS[ti%TIPS.length]}
+ ti++;show(tip,'b',6500)},1000);
+addEventListener('resize',place);
+window.__zdTip={show,hide};
+})();</script>
+</body>
 </html>
